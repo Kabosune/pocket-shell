@@ -11,6 +11,10 @@ Item {
     property string note: ""
     property bool focused: false
     property bool usable: true
+    // Slider mark and warning tint past it (see ValueSlider), and the value
+    // text in the warning colour
+    property real warnFrom: -1
+    property bool warning: false
     signal moved(real value)
     signal iconTapped()
 
@@ -62,7 +66,7 @@ Item {
             Text {
                 anchors.right: parent.right
                 text: row.note || row.valueText
-                color: row.note ? Theme.textMuted : Theme.textStrong
+                color: row.note ? Theme.textMuted : row.warning ? Theme.warn : Theme.textStrong
                 font.family: Theme.bodyFont
                 font.weight: Font.Bold
                 font.pixelSize: 13
@@ -74,6 +78,7 @@ Item {
             value: row.value
             focused: row.focused
             usable: row.usable
+            warnFrom: row.warnFrom
             onMoved: v => row.moved(v)
         }
     }

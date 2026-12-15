@@ -8,6 +8,9 @@ Item {
     property real value: 0
     property bool focused: false
     property bool usable: true
+    // Optional mark on the track (0..1, or -1 for none). The fill past it
+    // turns Theme.warn: used for volume over 100%.
+    property real warnFrom: -1
     signal moved(real value)
 
     implicitHeight: 36
@@ -43,6 +46,31 @@ Item {
             width: Math.max(0, knob.x + knob.width / 2 - parent.border.width)
             radius: Math.max(0, parent.radius - parent.border.width)
             color: Theme.accent
+        }
+
+        // Past the mark: square-edged so the line between reads clearly;
+        // the knob covers its right end.
+        Rectangle {
+            id: warnFill
+            readonly property real start: slider.warnFrom * (slider.width - knob.width) + knob.width / 2
+            visible: slider.warnFrom >= 0 && knob.x + knob.width / 2 > start
+            x: start
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.margins: parent.border.width
+            width: Math.max(0, knob.x + knob.width / 2 - start)
+            color: Theme.warn
+        }
+
+        // The mark itself, while the fill hasn't reached it
+        Rectangle {
+            visible: slider.warnFrom >= 0 && !warnFill.visible
+            x: warnFill.start - width / 2
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: 2
+            color: Theme.warn
+            opacity: 0.7
         }
     }
 

@@ -37,8 +37,11 @@ hl.window_rule({
 
 -- Hardware volume buttons: work everywhere, in games too ("locked" also
 -- covers a locked screen; "dont_inhibit" bypasses fullscreen apps such as
--- Moonlight that request Wayland keyboard shortcut inhibition).
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true, dont_inhibit = true })
+-- Moonlight that request Wayland keyboard shortcut inhibition). Pocket Shell
+-- shows the level on screen. Up stops at 100%, or at 150% when the Start
+-- menu's "Max volume: 150%" is on: the shell keeps that in
+-- ~/.local/state/pocket-shell/volume-limit.
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd([[l=1; [ "$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/pocket-shell/volume-limit" 2>/dev/null)" = 1.5 ] && l=1.5; exec wpctl set-volume -l "$l" @DEFAULT_AUDIO_SINK@ 5%+]]), { locked = true, repeating = true, dont_inhibit = true })
 hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true, dont_inhibit = true })
 hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true, dont_inhibit = true })
 

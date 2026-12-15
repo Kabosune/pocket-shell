@@ -47,7 +47,9 @@ Singleton {
             ledge: "rgba(0, 0, 0, 0.25)",
             bar: "transparent",
             scanline: "rgba(0, 0, 0, 0.22)",
-            barBorder: "transparent"
+            barBorder: "transparent",
+            // Past a safe level (volume over 100%)
+            warn: "#F2674A"
         },
         accentChoices: ["#F4B78E", "#9FE0C9", "#C9B6F2", "#F2D37A"],
         cardColors: ["#2F5A45", "#463A66", "#3E4650", "#5A4A2E", "#2E4A5A", "#5A2E46", "#3A5A2E", "#4A3A2E"],
@@ -299,6 +301,7 @@ Singleton {
     readonly property color bar: col("colors.bar")
     readonly property color barBorder: col("colors.barBorder")
     readonly property color scanline: col("colors.scanline")
+    readonly property color warn: col("colors.warn")
     readonly property var cardColors: get("cardColors")
 
     readonly property real rCard: get("radii.card")
