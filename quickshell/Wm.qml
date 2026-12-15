@@ -65,7 +65,7 @@ Singleton {
         target: Hyprland
         function onActiveToplevelChanged() {
             const t = Hyprland.activeToplevel;
-            if (!t || !t.address || !t.workspace || t.workspace.id === wm.homeWorkspace)
+            if (!t || !t.address || !t.workspace)
                 return;
             wm.mru = [t.address].concat(wm.mru.filter(a => a !== t.address)).slice(0, 64);
         }
@@ -123,7 +123,12 @@ Singleton {
     }
 
     function goHome() {
-        focusWorkspace(homeWorkspace);
+        // The shell sits on WlrLayer.Bottom, so it is only visible on an empty
+        // workspace. If a window landed on workspace 1 (e.g. launched externally
+        // or from a child process), switch to an empty workspace instead so
+        // Home and Recents are never trapped behind it.
+        const home = workspaceById(homeWorkspace);
+        focusWorkspace(home && home.toplevels.values.length > 0 ? freeWorkspace() : homeWorkspace);
     }
 
     // --- Launching

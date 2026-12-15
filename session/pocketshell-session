@@ -8,6 +8,12 @@ for _ in $(seq 1 50); do
 done
 unset WAYLAND_DISPLAY DISPLAY
 
+# Ensure Wayland toolkits (Qt, SDL) recognise the session type even if the
+# session supervisor did not export it before launching Hyprland.
+if [ -z "${XDG_SESSION_TYPE:-}" ]; then
+  export XDG_SESSION_TYPE=wayland
+fi
+
 # KDE apps started from here rebuild KDE's shared app cache (ksycoca) when
 # something changed. Without Plasma's menu prefix that rebuild finds no
 # applications.menu, and Plasma Mobile 6.8's app drawer (built from the menu)
