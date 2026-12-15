@@ -9,10 +9,11 @@
  *   up <button>
  *
  * Buttons: a b x y l1 r1 lt rt l3 r3 select start home up down left right
+ *          rstick misc1 l4 l5 r4 r5 touchpad
  *
  * Face buttons are named by the letter printed on the controller (as SDL
- * reports it), so "a" is always the button labelled A. The left stick and
- * the triggers are turned into button presses with some hysteresis.
+ * reports it), so "a" is always the button labelled A. The left stick, right
+ * stick and triggers are turned into button presses with some hysteresis.
  *
  * It never grabs the device, so games still receive all input.
  */
@@ -20,10 +21,13 @@
 #include <SDL3/SDL.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define STICK_ON     16000
 #define STICK_OFF    10000
+#define RSTICK_ON     8000
+#define RSTICK_OFF    5000
 #define TRIGGER_ON   16000
 #define TRIGGER_OFF   8000
 #define MAX_PADS        8
@@ -31,7 +35,8 @@
 typedef struct {
     SDL_JoystickID id;
     SDL_Gamepad *pad;
-    bool left, right, up, down, lt, rt;
+    bool left, right, up, down, lt, rt, rstick;
+    Sint16 rx, ry;
 } Pad;
 
 static Pad pads[MAX_PADS];
@@ -91,6 +96,12 @@ static const char *button_name(SDL_Gamepad *pad, SDL_GamepadButton button)
     case SDL_GAMEPAD_BUTTON_DPAD_DOWN:      return "down";
     case SDL_GAMEPAD_BUTTON_DPAD_LEFT:      return "left";
     case SDL_GAMEPAD_BUTTON_DPAD_RIGHT:     return "right";
+    case SDL_GAMEPAD_BUTTON_MISC1:          return "misc1";
+    case SDL_GAMEPAD_BUTTON_LEFT_PADDLE1:   return "l4";
+    case SDL_GAMEPAD_BUTTON_LEFT_PADDLE2:   return "l5";
+    case SDL_GAMEPAD_BUTTON_RIGHT_PADDLE1:  return "r4";
+    case SDL_GAMEPAD_BUTTON_RIGHT_PADDLE2:  return "r5";
+    case SDL_GAMEPAD_BUTTON_TOUCHPAD:       return "touchpad";
     default:                                return NULL;
     }
 }
@@ -123,6 +134,20 @@ static void on_axis(Pad *p, SDL_GamepadAxis axis, Sint16 v)
         break;
     case SDL_GAMEPAD_AXIS_RIGHT_TRIGGER:
         threshold(&p->rt, v > TRIGGER_ON, v < TRIGGER_OFF, "rt");
+        break;
+    case SDL_GAMEPAD_AXIS_RIGHTX:
+        p->rx = v;
+        threshold(&p->rstick,
+                  abs(p->rx) > RSTICK_ON || abs(p->ry) > RSTICK_ON,
+                  abs(p->rx) < RSTICK_OFF && abs(p->ry) < RSTICK_OFF,
+                  "rstick");
+        break;
+    case SDL_GAMEPAD_AXIS_RIGHTY:
+        p->ry = v;
+        threshold(&p->rstick,
+                  abs(p->rx) > RSTICK_ON || abs(p->ry) > RSTICK_ON,
+                  abs(p->rx) < RSTICK_OFF && abs(p->ry) < RSTICK_OFF,
+                  "rstick");
         break;
     default:
         break;

@@ -36,13 +36,17 @@ Singleton {
     readonly property int chordWindow: 160
     property real homeDownAt: 0
     property bool backChord: false
+    property bool homeChord: false
     property bool homeDown: false
+    // True when bin/pocket-back has loaded the F20 profile, so Back arrives
+    // over IPC rather than as a Home + A chord.
+    property bool backProfile: false
     // Back key held (Hyprland reports its press and release over IPC), and
     // whether it was used for a screenshot so its release isn't a Back
     property bool backDown: false
     property bool backUsed: false
     property real orphanUpAt: 0
-    // Shoulder button pressed with Home for a screenshot (its release is swallowed)
+    // Shoulder button pressed with Home or Back for a screenshot (its release is swallowed)
     property var shotKeys: []
 
     function handle(line) {
@@ -51,16 +55,23 @@ Singleton {
         const arg = space < 0 ? "" : line.slice(space + 1);
 
         if (kind === "down" && arg === "home") {
-            // Home is decided on release: a tap is "home", holding is "recents".
+            // Home is decided on release: a tap is "home", holding is "recents",
+            // and pressing any other input while held cancels both so app/Steam
+            // Guide chords pass through without leaving the app.
             homeDownAt = Date.now();
             backChord = false;
+            homeChord = false;
             homeDown = true;
             homeHold.restart();
             return;
         }
-        if (kind === "down" && (arg === "r1" || arg === "l1") && (homeDown || backDown)) {
+        // Screenshots: Back + R1/L1 works everywhere; Home + R1/L1 only in the
+        // shell so Steam Guide + R1/L1 chords in apps/Moonlight pass through.
+        if (kind === "down" && (arg === "r1" || arg === "l1") && (backDown || (homeDown && Wm.inShell))) {
             if (backDown)
                 backUsed = true;
+            if (homeDown)
+                homeChord = true;
             // Screenshot. Stopping the hold timer also means releasing Home
             // won't count as a tap.
             shotKeys = shotKeys.concat([arg]);
@@ -72,24 +83,30 @@ Singleton {
             shotKeys = shotKeys.filter(k => k !== arg);
             return;
         }
-        if (kind === "down" && arg === "a" && homeHold.running && Date.now() - homeDownAt <= chordWindow) {
+        if (kind === "down" && arg === "a" && homeHold.running && (!backProfile || Wm.inShell) && Date.now() - homeDownAt <= chordWindow) {
             backChord = true;
             homeHold.stop();
             return;
         }
         if (kind === "up" && arg === "a" && backChord)
             return;
-        if (kind === "up" && arg === "home")
-            homeDown = false;
-        if (kind === "up" && arg === "home" && backChord) {
-            // Fires on release, like a phone's back button
-            backChord = false;
-            active = true;
-            pressed("back", false);
-            released("back");
-            return;
-        }
         if (kind === "up" && arg === "home") {
+            homeDown = false;
+            if (backChord) {
+                // Fires on release, like a phone's back button
+                backChord = false;
+                homeChord = false;
+                active = true;
+                pressed("back", false);
+                released("back");
+                return;
+            }
+            if (homeChord) {
+                homeChord = false;
+                homeHold.stop();
+                released(arg);
+                return;
+            }
             if (homeHold.running) {
                 homeHold.stop();
                 pressed("home", false);
@@ -97,6 +114,18 @@ Singleton {
             released(arg);
             return;
         }
+
+        // Any other button, trigger or stick press while Home is held turns
+        // this into a chord and suppresses go-home, double-tap and Recents.
+        if (kind === "down" && homeDown) {
+            homeChord = true;
+            homeHold.stop();
+            return;
+        }
+
+        // Right stick is only tracked for Home chords (e.g. Steam mouse chord).
+        if (arg === "rstick")
+            return;
 
         if (kind === "down") {
             const isDirection = directions.indexOf(arg) >= 0;
@@ -106,7 +135,7 @@ Singleton {
             active = true;
             if (revealOnly)
                 return;
-            if (isDirection) {
+            if (isDirection && (Wm.inShell || PocketPlay.inFront)) {
                 held = arg;
                 repeatTimer.interval = 380;
                 repeatTimer.restart();
@@ -136,9 +165,25 @@ Singleton {
         id: repeatTimer
         repeat: true
         onTriggered: {
+            if (!Wm.inShell && !PocketPlay.inFront) {
+                controller.held = "";
+                stop();
+                return;
+            }
             interval = 90;
             if (controller.held !== "")
                 controller.pressed(controller.held, true);
+        }
+    }
+
+    // Check whether bin/pocket-back saved a previous profile for this session.
+    Process {
+        id: backProbe
+        running: true
+        command: ["sh", "-c", "dir=\"${XDG_RUNTIME_DIR:-/tmp}/pocket-back\"; [ -d \"$dir\" ] && ls -A \"$dir\" | grep -q ."]
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode === 0)
+                controller.backProfile = true;
         }
     }
 
@@ -155,6 +200,10 @@ Singleton {
         onExited: (exitCode, exitStatus) => {
             controller.padCount = 0;
             controller.held = "";
+            controller.homeDown = false;
+            controller.homeChord = false;
+            controller.backChord = false;
+            homeHold.stop();
             repeatTimer.stop();
             restartTimer.start();
         }
@@ -166,6 +215,7 @@ Singleton {
 
         // Back acts on release, so Back + R1/L1 can be a screenshot instead.
         function backDown(): void {
+            controller.backProfile = true;
             // A quick tap's two calls can arrive the wrong way round; a
             // press right after a lone release belongs to that tap.
             if (Date.now() - controller.orphanUpAt < 400)
@@ -176,6 +226,7 @@ Singleton {
         }
 
         function backUp(): void {
+            controller.backProfile = true;
             const wasDown = controller.backDown;
             const used = controller.backUsed;
             controller.backDown = false;
@@ -189,6 +240,7 @@ Singleton {
 
         // Older Hyprland configs call this on press
         function back(): void {
+            controller.backProfile = true;
             controller.back();
         }
     }
