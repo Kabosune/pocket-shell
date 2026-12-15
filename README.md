@@ -104,7 +104,7 @@ Anywhere in the shell:
 | Home | Back to the Home page; from an app or game, back to the shell. Holding Home with another button, trigger or the right stick cancels going home (and Recents) so app/Steam Guide chords pass through |
 | Hold Home | Recents: a picture of each open app, most recent first. A switches, X closes one, Y closes all |
 | Double-tap Home | Jump to the previous app (from the shell: to the last app you used) |
-| Back + R1 or L1 (or Home + R1/L1 in the shell) | Screenshot of the main screen, saved to `~/Pictures/Screenshots` (needs `grim`: `sudo pacman -S grim`). `Back + R1/L1` works in apps and games too (needs the Back key profile from `pocket-back`; Back then acts when released); `Home + R1/L1` is shell-only so Guide chords in apps pass through |
+| Home + R1 or L1 (or Back + R1/L1) | Screenshot of the main screen, saved to `~/Pictures/Screenshots` (needs `grim`: `sudo pacman -S grim`). Works in the shell and over apps and games; Home doesn't go home or open Recents when used this way. Apps still see the buttons too, so in Moonlight Steam's own Guide + R1 screenshot also fires on the PC. `Back + R1/L1` needs the Back key profile from `pocket-back` (Back then acts when released) |
 | Back (device button) | In the shell, same as B. In an app, that app's own "back": RetroArch opens its menu, web browsers go to the previous page, anything else (Moonlight included) gets Escape |
 
 **The Back button.** Devices driven by InputPlumber with an Xbox 360-style
@@ -315,7 +315,9 @@ the PC.
   reaches the PC (it may open Steam's overlay). Holding Home with another
   button, trigger or the right stick suppresses going home and Recents so
   Steam Guide chords (such as Guide + X for the keyboard or Guide + Right
-  Stick for the mouse) stay in Moonlight.
+  Stick for the mouse) stay in Moonlight. Home + R1 or L1 is the exception:
+  it also takes a Pocket Shell screenshot, and the PC still gets the chord,
+  so Steam's Guide + R1 screenshot fires there too.
 - **Quit a stream**: Moonlight's own combo, Start + Select + L1 + R1.
 - **Typing on the PC**: Steam Big Picture's keyboard (Guide + X) works over
   the stream without leaving Moonlight.

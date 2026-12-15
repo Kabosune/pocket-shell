@@ -65,9 +65,10 @@ Singleton {
             homeHold.restart();
             return;
         }
-        // Screenshots: Back + R1/L1 works everywhere; Home + R1/L1 only in the
-        // shell so Steam Guide + R1/L1 chords in apps/Moonlight pass through.
-        if (kind === "down" && (arg === "r1" || arg === "l1") && (backDown || (homeDown && Wm.inShell))) {
+        // Screenshots: Home + R1/L1 or Back + R1/L1, in the shell and over
+        // apps. pocket-input never grabs the pad, so the app still gets the
+        // same chord (Steam's Guide + R1 in Moonlight still works too).
+        if (kind === "down" && (arg === "r1" || arg === "l1") && (backDown || homeDown)) {
             if (backDown)
                 backUsed = true;
             if (homeDown)
