@@ -101,10 +101,10 @@ Anywhere in the shell:
 | Start | Menu: Themes, Sounds on/off, Plasma Mobile, Steam mode |
 | Select | Quick settings: brightness, volume, Wi-Fi, Bluetooth (also: tap the status icons) |
 | Volume buttons | Change volume anywhere, games included, with an on-screen level |
-| Home | Back to the Home page; from an app or game, back to the shell |
+| Home | Back to the Home page; from an app or game, back to the shell. Holding Home with another button, trigger or the right stick cancels going home (and Recents) so app/Steam Guide chords pass through |
 | Hold Home | Recents: a picture of each open app, most recent first. A switches, X closes one, Y closes all |
 | Double-tap Home | Jump to the previous app (from the shell: to the last app you used) |
-| Home or Back + R1 or L1 | Screenshot of the main screen, saved to `~/Pictures/Screenshots` (needs `grim`: `sudo pacman -S grim`). Works in apps and games too; the game also sees the shoulder button press. Back + R1/L1 needs the Back key profile (`pocket-back`); Back then acts when released |
+| Back + R1 or L1 (or Home + R1/L1 in the shell) | Screenshot of the main screen, saved to `~/Pictures/Screenshots` (needs `grim`: `sudo pacman -S grim`). `Back + R1/L1` works in apps and games too (needs the Back key profile from `pocket-back`; Back then acts when released); `Home + R1/L1` is shell-only so Guide chords in apps pass through |
 | Back (device button) | In the shell, same as B. In an app, that app's own "back": RetroArch opens its menu, web browsers go to the previous page, anything else (Moonlight included) gets Escape |
 
 **The Back button.** Devices driven by InputPlumber with an Xbox 360-style
@@ -311,11 +311,14 @@ the PC.
 - **Back**: Escape. In Moonlight's menus that goes back; while streaming it
   reaches the PC as the Escape key. Back itself never reaches the PC.
 - **Home**: back to the shell; Moonlight stops reading the controller while
-  it isn't in front. Home is the pad's Guide button, though, so the PC also
-  gets that press (it may open Steam's overlay).
+  it isn't in front. Home is the pad's Guide button, though, so a plain tap also
+  reaches the PC (it may open Steam's overlay). Holding Home with another
+  button, trigger or the right stick suppresses going home and Recents so
+  Steam Guide chords (such as Guide + X for the keyboard or Guide + Right
+  Stick for the mouse) stay in Moonlight.
 - **Quit a stream**: Moonlight's own combo, Start + Select + L1 + R1.
 - **Typing on the PC**: Steam Big Picture's keyboard (Guide + X) works over
-  the stream.
+  the stream without leaving Moonlight.
 
 ## Gamepad Tester
 
@@ -568,7 +571,7 @@ the old session's compositor itself.
 ## Credits
 
 - KaboWabo/Kabosune (me :3)
-- AI assistance (Claude Opus 5.5)
+- AI assistance (Claude Opus 5.5, Gemini 4 Neon)
 - Fonts: [Archivo](https://github.com/Omnibus-Type/Archivo),
   [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono),
   [Manrope](https://github.com/googlefonts/manrope),
