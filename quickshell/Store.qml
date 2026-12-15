@@ -23,6 +23,9 @@ Singleton {
     // Fetch card picture: "" (the theme's), "handheld" or "dancer"
     property string fetchLogo: ""
     property bool sounds: true
+    // Let volume go past 100%, up to 150%. Off: 100% is the top, as before.
+    property bool volumeBoost: false
+    readonly property real maxVolume: volumeBoost ? 1.5 : 1
     // Not saved: whether Quick settings is open (the volume pop-up hides then).
     property bool quickPanelOpen: false
     property bool loaded: false
@@ -110,6 +113,22 @@ Singleton {
         save();
     }
 
+    function setVolumeBoost(on) {
+        volumeBoost = on;
+        save();
+        writeVolumeLimit();
+        // Turning it off while above 100% brings the output back down
+        // (VolumeOsd, which always has the default output).
+    }
+
+    // The volume buttons (hypr/hyprland.lua) read their limit from
+    // $XDG_STATE_HOME/pocket-shell/volume-limit: "1" or "1.5".
+    readonly property string volumeLimitDir: `${Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state"}/pocket-shell`
+
+    function writeVolumeLimit() {
+        Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && printf "%s\\n" "$2" > "$1/volume-limit"', "sh", volumeLimitDir, volumeBoost ? "1.5" : "1"]);
+    }
+
     function save() {
         file.setText(JSON.stringify({
             pinned: pinned,
@@ -119,7 +138,8 @@ Singleton {
             modes: modes,
             paused: paused,
             fetchLogo: fetchLogo,
-            sounds: sounds
+            sounds: sounds,
+            volumeBoost: volumeBoost
         }, null, 2));
     }
 
@@ -162,6 +182,8 @@ Singleton {
         paused = data && data.paused && typeof data.paused === "object" ? data.paused : {};
         fetchLogo = data && typeof data.fetchLogo === "string" ? data.fetchLogo : "";
         sounds = data && typeof data.sounds === "boolean" ? data.sounds : true;
+        volumeBoost = data && typeof data.volumeBoost === "boolean" ? data.volumeBoost : false;
+        writeVolumeLimit();
         loaded = true;
     }
 }

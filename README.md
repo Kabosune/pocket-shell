@@ -98,7 +98,7 @@ Anywhere in the shell:
 | --- | --- |
 | L1 / R1 | Previous / next page (Home · Library · Apps · Glance) |
 | B | Back; on a page's top level, back to Home |
-| Start | Menu: Themes, Sounds on/off, Plasma Mobile, Steam mode |
+| Start | Menu: Themes, Sounds on/off, Max volume (100% or 150%), Battery, Monitor, Plasma Mobile, Steam mode |
 | Select | Quick settings: brightness, volume, Wi-Fi, Bluetooth (also: tap the status icons) |
 | Volume buttons | Change volume anywhere, games included, with an on-screen level |
 | Home | Back to the Home page; from an app or game, back to the shell. Holding Home with another button, trigger or the right stick cancels going home (and Recents) so app/Steam Guide chords pass through |
@@ -178,6 +178,17 @@ The hardware volume buttons are bound in `hypr/hyprland.lua` to `wpctl`, so
 they work in games too; a small volume level pops up over whatever is on
 screen. Brightness goes through `brightnessctl` and never drops below 5%,
 so the screen can't be turned fully dark by accident.
+
+**Volume past 100%.** Volume tops out at 100% unless you switch on Start →
+**Max volume: 150%**. Then the slider, the volume buttons and the pop-up
+all go up to 150%, and the part past 100% is marked and drawn in the
+theme's warning colour (`colors.warn`), as is the number. Sound past 100% is
+boosted in software, so it can clip and distort, and it is hard on small
+speakers; it is meant for quiet videos and games, not for every day. Switch
+it back to 100% and anything above 100% comes down to 100%. The setting is
+saved with the rest of the shell's state; the volume buttons read it from
+`~/.local/state/pocket-shell/volume-limit` (`1` or `1.5`), which the shell
+writes, and pass it to `wpctl set-volume -l`.
 
 ## pocket-play
 
@@ -481,7 +492,7 @@ All keys:
 | Key | What it sets |
 | --- | --- |
 | `name`, `description`, `author` | Shown in the picker |
-| `colors` | `bg`, `surface`, `surfaceStrong`, `surfaceBorder`, `chip`, `chipFocused`, `focusGap`, `keyBorder`, `line`, `textStrong`, `text`, `textMuted`, `textHint`, `iconOnChip`, `accent`, `inkDark` / `inkLight` (text on the accent; picked by its brightness), `dim` (behind pages other than Home), `scrim` (behind menus), `ledge` (bevel shadow), `bar` / `barBorder` (top bar), `scanline` (style.scanlines). Colours can be `#RGB`, `#RRGGBB`, `#AARRGGBB`, `rgb(…)` or `rgba(…)` |
+| `colors` | `bg`, `surface`, `surfaceStrong`, `surfaceBorder`, `chip`, `chipFocused`, `focusGap`, `keyBorder`, `line`, `textStrong`, `text`, `textMuted`, `textHint`, `iconOnChip`, `accent`, `inkDark` / `inkLight` (text on the accent; picked by its brightness), `dim` (behind pages other than Home), `scrim` (behind menus), `ledge` (bevel shadow), `bar` / `barBorder` (top bar), `scanline` (style.scanlines), `warn` (volume past 100%; an orange-red by default). Colours can be `#RGB`, `#RRGGBB`, `#AARRGGBB`, `rgb(…)` or `rgba(…)` |
 | `accentChoices` | Favourite colours offered in the picker |
 | `modes` | Variants picked in the Background row, as a list: `[ { "id": "dark", "label": "dark" }, { "id": "paper", "colors": {…}, "wallpaper": {…} } ]`. Each mode overrides any keys it lists (`colors`, `wallpaper`, `accentChoices`, `cardColors`, `fonts`, `style`…); the first is usually the theme as written. The pick and the favourite colour are saved per theme and mode |
 | `defaultMode` | The mode used until you pick one (else the first) |
