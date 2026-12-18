@@ -209,6 +209,22 @@ standalone_command() {
   esac
 }
 
+# A window may outlive the shell's launch tracker. Check the actual argv
+# (including spaces) before starting a second writer for the same ROM.
+check_retroarch_rom() {
+  local rom="$1" pid arg
+  while read -r pid; do
+    [ -r "/proc/$pid/cmdline" ] || continue
+    while IFS= read -r -d '' arg; do
+      if [[ "$arg" == "$rom" || "$arg" -ef "$rom" ]]; then
+        echo "Already open in RetroArch. Use Recents to resume." >&2
+        return 1
+      fi
+    done < "/proc/$pid/cmdline"
+  done < <(pgrep -u "$UID" -x retroarch)
+  return 0
+}
+
 cmd_command() {
   local system="${1:-}" rom="${2:-}" line launcher core ra
   if [ -z "$system" ] || [ -z "$rom" ]; then
@@ -220,6 +236,7 @@ cmd_command() {
 
   if [ "${launcher#ra:}" != "$launcher" ]; then
     ra="$(first_command retroarch)" || { echo "RetroArch isn't installed" >&2; exit 127; }
+    check_retroarch_rom "$rom" || exit 1
     core="$(find_core "${launcher#ra:}")" || { echo "no RetroArch core for $system (tried ${launcher#ra:})" >&2; exit 127; }
     printf '%s\n-L\n%s\n%s\n' "$ra" "$core" "$rom"
     return 0

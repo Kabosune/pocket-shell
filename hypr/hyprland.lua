@@ -35,6 +35,14 @@ hl.window_rule({
     fullscreen = true,
 })
 
+-- Keep frame callbacks flowing behind Home. RetroArch still handles pause
+-- on loss of focus and Hyprland still checks for unresponsive clients.
+hl.window_rule({
+    name = "retroarch-background-frames",
+    match = { class = "^com\\.libretro\\.RetroArch$" },
+    render_unfocused = true,
+})
+
 -- Hardware volume buttons: work everywhere, in games too ("locked" also
 -- covers a locked screen; "dont_inhibit" bypasses fullscreen apps such as
 -- Moonlight that request Wayland keyboard shortcut inhibition). Pocket Shell

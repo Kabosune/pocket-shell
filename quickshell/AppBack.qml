@@ -13,9 +13,6 @@ Singleton {
     id: back
 
     readonly property var rules: [
-        // RetroArch: its menu (Quick Menu while a game runs). F1 is its
-        // default "menu toggle" key.
-        { match: /retroarch/i, mods: "", key: "F1" },
         // Web browsers, and KDE apps such as PlasmaTube: previous page
         { match: /angelfish|firefox|chromium|falkon|plasmatube/i, mods: "ALT", key: "Left" },
         // Moonlight: Escape goes back in its menus; while streaming it
@@ -24,8 +21,13 @@ Singleton {
     ]
     readonly property var fallback: ({ mods: "", key: "Escape" })
 
+    readonly property var target: Wm.inShell ? null : Hyprland.activeToplevel
+    readonly property bool retroArch: target !== null &&
+        (/^(com\.libretro\.|org\.libretro\.)?retroarch$/i.test(appId()) ||
+         /^(com\.libretro\.|org\.libretro\.)?retroarch$/i.test((target.lastIpcObject || {})["class"] || ""))
+
     function appId() {
-        const t = Hyprland.activeToplevel;
+        const t = target;
         if (!t)
             return "";
         if (t.wayland && t.wayland.appId)
@@ -43,6 +45,9 @@ Singleton {
     }
 
     function press() {
+        // Escape can quit RetroArch. Only Back + L3 sends its menu key.
+        if (!target || retroArch || !appId())
+            return;
         const rule = ruleFor(appId());
         Wm.sendShortcut(rule.mods, rule.key);
     }

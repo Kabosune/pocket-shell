@@ -105,7 +105,8 @@ Anywhere in the shell:
 | Hold Home | Recents: a picture of each open app, most recent first. A switches, X closes one, Y closes all |
 | Double-tap Home | Jump to the previous app (from the shell: to the last app you used) |
 | Home + R1 or L1 (or Back + R1/L1) | Screenshot of the main screen, saved to `~/Pictures/Screenshots` (needs `grim`: `sudo pacman -S grim`). Works in the shell and over apps and games; Home doesn't go home or open Recents when used this way. Apps still see the buttons too, so in Moonlight Steam's own Guide + R1 screenshot also fires on the PC. `Back + R1/L1` needs the Back key profile from `pocket-back` (Back then acts when released) |
-| Back (device button) | In the shell, same as B. In an app, that app's own "back": RetroArch opens its menu, web browsers go to the previous page, anything else (Moonlight included) gets Escape |
+| Back (device button) | Same as B in the shell. Ignored in RetroArch. Browsers go to the previous page and other apps such as Moonlight get Escape. |
+| Back + L3 | With the F20 profile active, hold Back then click the left stick within 1.5 seconds to toggle the foreground RetroArch menu once (F1). The game still receives L3. |
 
 **The Back button.** Devices driven by InputPlumber with an Xbox 360-style
 pad (pocknix on Retroid handhelds, for one) have no Back button on that pad;
@@ -124,6 +125,30 @@ shows which profile is active. The per-app keys live in
 `quickshell/AppBack.qml`. `install.sh` sets up RetroArch's controller
 profiles and stops Home (Guide) from also opening RetroArch's menu, since
 Home belongs to the shell.
+
+Home switches workspaces. Hyprland keeps sending frames to hidden
+`com.libretro.RetroArch` windows to reduce the risk of a stalled swap.
+RetroArch's pause-on-focus-loss setting and Hyprland's unresponsive-window
+checks still apply.
+
+**RetroArch saves.** Use the game's own save action. With RetroArch closed,
+`install.sh` runs `bash tools/setup-mgba.sh` for native RetroArch. For a
+stock `autosave_interval = "0"` it creates a missing
+`~/.config/retroarch/config/mGBA/mGBA.cfg` with a 10-second SaveRAM interval.
+It leaves existing core overrides and custom intervals alone. This requires
+automatic overrides and the standard config directory. More specific
+overrides can change the interval. Check Settings → Saving while playing.
+Wait at least one interval after saving, then use RetroArch's Close Content
+or Quit. Home and Recents are not confirmed save actions. Save states are
+separate.
+
+The Library checks running native RetroArch command lines for the same ROM.
+Resume through Recents. This guard can miss simultaneous starts, content
+changed inside RetroArch and launches outside the Library. If sessions may
+have overlapped, copy the existing `.srm` (normally under
+`~/.config/retroarch/saves/mGBA/`) to a separate backup before closing
+anything or loading a state. A stale session can write older progress over
+a newer disk save. Periodic writes cannot recover lost progress.
 
 On each page:
 

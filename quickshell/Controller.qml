@@ -12,7 +12,7 @@ import Quickshell.Io
 // Back button: handhelds run through InputPlumber with an Xbox 360-style
 // pad have no Back button on that pad. While Pocket Shell runs, its
 // InputPlumber profile turns the device's Back into F20, which Hyprland
-// catches and sends here (`qs ipc call controller back`), so apps never
+// catches and sends here (backDown/backUp), so apps never
 // see it. Without that profile, InputPlumber sends Back as Guide, then A
 // 80 ms later; a Home press followed by A within `chordWindow` is still
 // read as "back", and neither the Home nor the A goes to the shell.
@@ -45,6 +45,15 @@ Singleton {
     // whether it was used for a screenshot so its release isn't a Back
     property bool backDown: false
     property bool backUsed: false
+    property bool menuStickDown: false
+    property bool backExpired: false
+    Connections {
+        target: AppBack
+        function onTargetChanged() {
+            if (controller.backDown)
+                controller.backUsed = true;
+        }
+    }
     property real orphanUpAt: 0
     // Shoulder button pressed with Home or Back for a screenshot (its release is swallowed)
     property var shotKeys: []
@@ -124,6 +133,23 @@ Singleton {
             return;
         }
 
+        // F20 is the modifier. Consume both SDL edges even if Back is
+        // released first or focus moves before the stick comes up.
+        if (arg === "l3") {
+            if (menuStickDown) {
+                if (kind === "up")
+                    menuStickDown = false;
+                return;
+            }
+            if (kind === "down" && backDown && AppBack.retroArch) {
+                menuStickDown = true;
+                if (!backUsed) {
+                    backUsed = true;
+                    Wm.sendShortcut("", "F1");
+                }
+                return;
+            }
+        }
         // Right stick is only tracked for Home chords (e.g. Steam mouse chord).
         if (arg === "rstick")
             return;
@@ -152,6 +178,7 @@ Singleton {
             padCount += 1;
             padName = arg;
         } else if (kind === "disconnected") {
+            menuStickDown = false;
             padCount = Math.max(0, padCount - 1);
         }
     }
@@ -202,6 +229,7 @@ Singleton {
             controller.padCount = 0;
             controller.held = "";
             controller.homeDown = false;
+            controller.menuStickDown = false;
             controller.homeChord = false;
             controller.backChord = false;
             homeHold.stop();
@@ -219,8 +247,9 @@ Singleton {
             controller.backProfile = true;
             // A quick tap's two calls can arrive the wrong way round; a
             // press right after a lone release belongs to that tap.
-            if (Date.now() - controller.orphanUpAt < 400)
+            if (controller.backDown || Date.now() - controller.orphanUpAt < 400)
                 return;
+            controller.backExpired = false;
             controller.backDown = true;
             controller.backUsed = false;
             backStuck.restart();
@@ -228,6 +257,10 @@ Singleton {
 
         function backUp(): void {
             controller.backProfile = true;
+            if (controller.backExpired) {
+                controller.backExpired = false;
+                return;
+            }
             const wasDown = controller.backDown;
             const used = controller.backUsed;
             controller.backDown = false;
@@ -259,6 +292,7 @@ Singleton {
         interval: 1500
         onTriggered: {
             const used = controller.backUsed;
+            controller.backExpired = true;
             controller.backDown = false;
             controller.backUsed = false;
             if (!used)

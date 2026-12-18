@@ -111,8 +111,9 @@ fi
 
 # RetroArch: controller profiles (Arch's package ships none, so pads do
 # nothing), minus the Guide button opening RetroArch's menu, since Home
-# belongs to the shell. The Back button opens the menu instead (F1).
+# belongs to the shell. Back + L3 opens the menu (F1).
 if command -v retroarch >/dev/null; then
+  bash "$REPO/tools/setup-mgba.sh"
   RA_AUTO="$HOME/.config/retroarch/autoconfig"
   RA_PAD="$RA_AUTO/udev/Microsoft X-Box 360 pad.cfg"
   if [ ! -f "$RA_PAD" ] && command -v git >/dev/null; then
