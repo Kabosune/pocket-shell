@@ -114,6 +114,7 @@ fi
 # belongs to the shell. Back + L3 opens the menu (F1).
 if command -v retroarch >/dev/null; then
   bash "$REPO/tools/setup-mgba.sh"
+  bash "$REPO/tools/setup-retroarch-menu.sh"
   RA_AUTO="$HOME/.config/retroarch/autoconfig"
   RA_PAD="$RA_AUTO/udev/Microsoft X-Box 360 pad.cfg"
   if [ ! -f "$RA_PAD" ] && command -v git >/dev/null; then

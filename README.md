@@ -131,6 +131,16 @@ Home switches workspaces. Hyprland keeps sending frames to hidden
 RetroArch's pause-on-focus-loss setting and Hyprland's unresponsive-window
 checks still apply.
 
+**RetroArch menus.** The right face button confirms and the bottom button
+cancels with the Pocket Shell Xbox 360 profile. Quit native RetroArch
+cleanly before installing. After a pull or a skipped setup, run
+`bash tools/setup-retroarch-menu.sh` from the repo with RetroArch closed.
+This turns off `menu_swap_ok_cancel_buttons` globally for native RetroArch
+menus, including the Quick Menu. Gameplay bindings stay unchanged. For
+custom configs with includes, duplicate keys or symlinks, turn off
+Swap OK and Cancel Buttons manually under Settings → Input → Menu Controls.
+Turn it back on there to restore bottom-button confirmation.
+
 **RetroArch saves.** Use the game's own save action. With RetroArch closed,
 `install.sh` runs `bash tools/setup-mgba.sh` for native RetroArch. For a
 stock `autosave_interval = "0"` it creates a missing
