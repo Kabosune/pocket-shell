@@ -46,10 +46,48 @@ Singleton {
     property bool backDown: false
     property bool backUsed: false
     property bool menuStickDown: false
+    property string menuAddress: ""
+
+    // SDL can beat the F20 IPC call. Only join a still-held, fresh press.
+    Timer {
+        id: earlyStick
+        interval: 100
+    }
+    Timer {
+        id: menuRelease
+        interval: 120
+        onTriggered: controller.releaseMenu()
+    }
+
+    function pressMenu() {
+        earlyStick.stop();
+        if (backUsed || !AppBack.retroArch || homeDown)
+            return;
+        backUsed = true;
+        if (menuAddress)
+            return;
+        const address = Wm.addressOf(AppBack.target);
+        if (!/^0x[0-9a-f]+$/i.test(address))
+            return;
+        menuAddress = address;
+        menuRelease.restart();
+        Wm.menuKey(address, "down");
+    }
+
+    function releaseMenu() {
+        earlyStick.stop();
+        menuRelease.stop();
+        if (menuAddress) {
+            Wm.menuKey(menuAddress, "up");
+            menuAddress = "";
+        }
+    }
+    Component.onDestruction: releaseMenu()
     property bool backExpired: false
     Connections {
         target: AppBack
         function onTargetChanged() {
+            controller.releaseMenu();
             if (controller.backDown)
                 controller.backUsed = true;
         }
@@ -64,6 +102,7 @@ Singleton {
         const arg = space < 0 ? "" : line.slice(space + 1);
 
         if (kind === "down" && arg === "home") {
+            earlyStick.stop();
             // Home is decided on release: a tap is "home", holding is "recents",
             // and pressing any other input while held cancels both so app/Steam
             // Guide chords pass through without leaving the app.
@@ -137,16 +176,18 @@ Singleton {
         // released first or focus moves before the stick comes up.
         if (arg === "l3") {
             if (menuStickDown) {
-                if (kind === "up")
+                if (kind === "up") {
+                    earlyStick.stop();
                     menuStickDown = false;
+                }
                 return;
             }
-            if (kind === "down" && backDown && AppBack.retroArch) {
+            if (kind === "down" && AppBack.retroArch) {
                 menuStickDown = true;
-                if (!backUsed) {
-                    backUsed = true;
-                    Wm.sendShortcut("", "F1");
-                }
+                if (backDown)
+                    pressMenu();
+                else
+                    earlyStick.restart();
                 return;
             }
         }
@@ -178,6 +219,7 @@ Singleton {
             padCount += 1;
             padName = arg;
         } else if (kind === "disconnected") {
+            releaseMenu();
             menuStickDown = false;
             padCount = Math.max(0, padCount - 1);
         }
@@ -227,6 +269,7 @@ Singleton {
         }
         onExited: (exitCode, exitStatus) => {
             controller.padCount = 0;
+            controller.releaseMenu();
             controller.held = "";
             controller.homeDown = false;
             controller.menuStickDown = false;
@@ -253,9 +296,12 @@ Singleton {
             controller.backDown = true;
             controller.backUsed = false;
             backStuck.restart();
+            if (earlyStick.running && controller.menuStickDown)
+                controller.pressMenu();
         }
 
         function backUp(): void {
+            earlyStick.stop();
             controller.backProfile = true;
             if (controller.backExpired) {
                 controller.backExpired = false;

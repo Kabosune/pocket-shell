@@ -93,6 +93,13 @@ Singleton {
             Hyprland.dispatch(`sendshortcut ${mods}, ${key}, activewindow`);
     }
 
+    function menuKey(address, state) {
+        if (Hyprland.usingLua)
+            Hyprland.dispatch(`hl.dsp.send_key_state({ mods = "", key = "F1", state = "${state}", window = "address:${address}" })`);
+        else if (state === "down")
+            Hyprland.dispatch(`sendshortcut , F1, address:${address}`);
+    }
+
     function addressOf(toplevel) {
         const a = toplevel ? toplevel.address : "";
         return !a ? "" : a.indexOf("0x") === 0 ? a : `0x${a}`;
