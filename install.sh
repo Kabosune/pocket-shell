@@ -111,7 +111,7 @@ fi
 
 # RetroArch: controller profiles (Arch's package ships none, so pads do
 # nothing), minus the Guide button opening RetroArch's menu, since Home
-# belongs to the shell. Back + L3 opens the menu (F1).
+# belongs to the shell. Back + L3 opens the native menu.
 if command -v retroarch >/dev/null; then
   bash "$REPO/tools/setup-mgba.sh"
   bash "$REPO/tools/setup-retroarch-menu.sh"
@@ -130,6 +130,7 @@ if command -v retroarch >/dev/null; then
     sed -i '/^input_menu_toggle_btn/d' "$RA_PAD"
     echo "RetroArch: Guide/Home no longer opens its menu (use Back)"
   fi
+  bash "$REPO/tools/setup-retroarch-hotkeys.sh"
 fi
 
 # Optional extras: the shell works without them, minus these features.

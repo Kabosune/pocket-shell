@@ -45,7 +45,7 @@ Singleton {
     }
 
     function press() {
-        // Escape can quit RetroArch. Only Back + L3 sends its menu key.
+        // Escape can quit RetroArch. RetroArch handles hotkeys itself.
         if (!target || retroArch || !appId())
             return;
         const rule = ruleFor(appId());

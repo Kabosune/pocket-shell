@@ -5,16 +5,16 @@ from the repository root. These use simulated QML events and temporary
 config and process fixtures. They do not exercise a compositor or emulator.
 
 Keep the Hyprland rule scoped to the native class. Preserve pause on focus
-loss and ANR detection. QuickAccess arrives through F20 IPC and L3 through
-SDL. Test both release orders, timeout, focus changes, Home and screenshots.
-On [Hyprland 0.57.2](https://github.com/hyprwm/Hyprland/blob/v0.57.2/src/config/lua/bindings/LuaBindingsDispatchers.cpp#L410-L465)
-use Lua `hl.dsp.send_key_state` for F1 down and up about 120 ms apart.
-Pin both to the original window address and release early on focus loss.
-Legacy configs retain a targeted shortcut. Allow SDL L3 to lead IPC by
-100 ms only while still held. On authorized disposable content try quick
-and deliberate chords, hold through timeout, switch focus mid-pulse and
-check for exactly one toggle per chord, no stuck keys or stray F1, and
-unchanged solo L3 gameplay, Home and shoulder screenshots.
+loss and ANR detection. QuickAccess arrives through F20 IPC.
+Only for com.libretro.RetroArch forward its held state with Hyprland Lua
+send_key_state to code:193 (KEY_F15 + 8). Pin release to the original
+address on Back up, timeout, focus loss, Home or disconnect. RetroArch
+1.22.2 maps Linux F15 but lacks F20. Merge hotkey devices so keyboard
+Enable Hotkeys gates udev menu button 9 (L3). SDL Back is Select (6).
+Never synthesize F1. After clean quit run tools/setup-retroarch-hotkeys.sh.
+On authorized disposable content check both release orders, quick and
+deliberate chords, timeout, focus loss, Home, shoulder screenshots, solo L3
+and Select. Verify one native toggle per chord and no stuck modifier.
 
 For native RetroArch menus keep `menu_swap_ok_cancel_buttons` false.
 [RetroArch 1.22.2](https://github.com/libretro/RetroArch/blob/v1.22.2/menu/menu_driver.c#L4954-L4957)

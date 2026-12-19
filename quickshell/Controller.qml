@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
 // Gamepad input. Runs the pocket-input helper (input/pocket-input.c) and
 // turns its lines into signals. D-pad and stick directions auto-repeat.
@@ -45,49 +46,32 @@ Singleton {
     // whether it was used for a screenshot so its release isn't a Back
     property bool backDown: false
     property bool backUsed: false
-    property bool menuStickDown: false
-    property string menuAddress: ""
+    property string modifierAddress: ""
 
-    // SDL can beat the F20 IPC call. Only join a still-held, fresh press.
-    Timer {
-        id: earlyStick
-        interval: 100
-    }
-    Timer {
-        id: menuRelease
-        interval: 120
-        onTriggered: controller.releaseMenu()
-    }
-
-    function pressMenu() {
-        earlyStick.stop();
-        if (backUsed || !AppBack.retroArch || homeDown)
-            return;
-        backUsed = true;
-        if (menuAddress)
+    function holdModifier() {
+        if (!Hyprland.usingLua || homeDown || !AppBack.target ||
+                AppBack.appId() !== "com.libretro.RetroArch")
             return;
         const address = Wm.addressOf(AppBack.target);
         if (!/^0x[0-9a-f]+$/i.test(address))
             return;
-        menuAddress = address;
-        menuRelease.restart();
-        Wm.menuKey(address, "down");
+        backUsed = true;
+        modifierAddress = address;
+        Wm.hotkeyModifier(address, "down");
     }
 
-    function releaseMenu() {
-        earlyStick.stop();
-        menuRelease.stop();
-        if (menuAddress) {
-            Wm.menuKey(menuAddress, "up");
-            menuAddress = "";
+    function releaseModifier() {
+        if (modifierAddress) {
+            Wm.hotkeyModifier(modifierAddress, "up");
+            modifierAddress = "";
         }
     }
-    Component.onDestruction: releaseMenu()
+    Component.onDestruction: releaseModifier()
     property bool backExpired: false
     Connections {
         target: AppBack
         function onTargetChanged() {
-            controller.releaseMenu();
+            controller.releaseModifier();
             if (controller.backDown)
                 controller.backUsed = true;
         }
@@ -102,7 +86,7 @@ Singleton {
         const arg = space < 0 ? "" : line.slice(space + 1);
 
         if (kind === "down" && arg === "home") {
-            earlyStick.stop();
+            controller.releaseModifier();
             // Home is decided on release: a tap is "home", holding is "recents",
             // and pressing any other input while held cancels both so app/Steam
             // Guide chords pass through without leaving the app.
@@ -172,25 +156,9 @@ Singleton {
             return;
         }
 
-        // F20 is the modifier. Consume both SDL edges even if Back is
-        // released first or focus moves before the stick comes up.
-        if (arg === "l3") {
-            if (menuStickDown) {
-                if (kind === "up") {
-                    earlyStick.stop();
-                    menuStickDown = false;
-                }
-                return;
-            }
-            if (kind === "down" && AppBack.retroArch) {
-                menuStickDown = true;
-                if (backDown)
-                    pressMenu();
-                else
-                    earlyStick.restart();
-                return;
-            }
-        }
+        // RetroArch polls L3 directly through udev.
+        if (arg === "l3" && AppBack.retroArch)
+            return;
         // Right stick is only tracked for Home chords (e.g. Steam mouse chord).
         if (arg === "rstick")
             return;
@@ -219,8 +187,7 @@ Singleton {
             padCount += 1;
             padName = arg;
         } else if (kind === "disconnected") {
-            releaseMenu();
-            menuStickDown = false;
+            releaseModifier();
             padCount = Math.max(0, padCount - 1);
         }
     }
@@ -269,10 +236,9 @@ Singleton {
         }
         onExited: (exitCode, exitStatus) => {
             controller.padCount = 0;
-            controller.releaseMenu();
+            controller.releaseModifier();
             controller.held = "";
             controller.homeDown = false;
-            controller.menuStickDown = false;
             controller.homeChord = false;
             controller.backChord = false;
             homeHold.stop();
@@ -296,12 +262,11 @@ Singleton {
             controller.backDown = true;
             controller.backUsed = false;
             backStuck.restart();
-            if (earlyStick.running && controller.menuStickDown)
-                controller.pressMenu();
+            controller.holdModifier();
         }
 
         function backUp(): void {
-            earlyStick.stop();
+            controller.releaseModifier();
             controller.backProfile = true;
             if (controller.backExpired) {
                 controller.backExpired = false;
@@ -337,6 +302,7 @@ Singleton {
         id: backStuck
         interval: 1500
         onTriggered: {
+            controller.releaseModifier();
             const used = controller.backUsed;
             controller.backExpired = true;
             controller.backDown = false;

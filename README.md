@@ -106,7 +106,7 @@ Anywhere in the shell:
 | Double-tap Home | Jump to the previous app (from the shell: to the last app you used) |
 | Home + R1 or L1 (or Back + R1/L1) | Screenshot of the main screen, saved to `~/Pictures/Screenshots` (needs `grim`: `sudo pacman -S grim`). Works in the shell and over apps and games; Home doesn't go home or open Recents when used this way. Apps still see the buttons too, so in Moonlight Steam's own Guide + R1 screenshot also fires on the PC. `Back + R1/L1` needs the Back key profile from `pocket-back` (Back then acts when released) |
 | Back (device button) | Same as B in the shell. Ignored in RetroArch. Browsers go to the previous page and other apps such as Moonlight get Escape. |
-| Back + L3 | With the F20 profile active, hold Back then click the left stick within 1.5 seconds to toggle the foreground RetroArch menu once (F1). The game still receives L3. |
+| Back + L3 | Back enables native RetroArch hotkeys for up to 1.5 seconds. Hold it and click L3 to toggle the menu. Solo L3 stays available for gameplay. After quitting RetroArch, run `bash tools/setup-retroarch-hotkeys.sh` to enable this on an existing installation. This uses F15 internally and makes keyboard hotkeys require Back too. |
 
 **The Back button.** Devices driven by InputPlumber with an Xbox 360-style
 pad (pocknix on Retroid handhelds, for one) have no Back button on that pad;

@@ -55,6 +55,43 @@ bash tools/setup-retroarch-menu.sh
 cmp "$cfg" "$tmp/expected"
 grep -Fx custom "$override"
 
+mkdir -p "$root/autoconfig/udev"
+echo 'input_l3_btn = "9"' > "$root/autoconfig/udev/Microsoft X-Box 360 pad.cfg"
+cat > "$cfg" <<'EOF'
+input_joypad_driver = "udev"
+input_enable_hotkey = "nul"
+input_enable_hotkey_btn = "nul"
+input_enable_hotkey_axis = "nul"
+input_enable_hotkey_mbtn = "nul"
+input_hotkey_device_merge = "false"
+input_menu_toggle_btn = "nul"
+input_menu_toggle = "f1"
+input_save_state = "k"
+EOF
+cp "$cfg" "$tmp/stock"
+for status in 0 2; do
+  pgrep() { return "$status"; }
+  export -f pgrep
+  bash tools/setup-retroarch-hotkeys.sh
+  cmp "$cfg" "$tmp/stock"
+done
+pgrep() { return 1; }
+export -f pgrep
+for extra in 'input_menu_toggle_btn = "4"' 'input_pause_toggle = "f15"' 'input_save_state_btn = "9"' '#include "extra.cfg"'; do
+  echo "$extra" >> "$cfg"
+  cp "$cfg" "$tmp/custom"
+  bash tools/setup-retroarch-hotkeys.sh
+  cmp "$cfg" "$tmp/custom"
+  cp "$tmp/stock" "$cfg"
+done
+bash tools/setup-retroarch-hotkeys.sh
+bash tools/setup-retroarch-hotkeys.sh
+cmp "$tmp/stock" "$cfg".before-hotkeys.*
+grep -Fx 'input_enable_hotkey = "f15"' "$cfg"
+grep -Fx 'input_hotkey_device_merge = "true"' "$cfg"
+grep -Fx 'input_menu_toggle_btn = "9"' "$cfg"
+grep -Fx 'input_save_state = "k"' "$cfg"
+
 # Substitute a procfs fixture for Linux and Git Bash alike.
 mkdir -p "$tmp/proc/123"
 sed 's|/proc/|$HOME/proc/|g' bin/pocket-games > "$tmp/games"
