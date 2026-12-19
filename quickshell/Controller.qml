@@ -8,7 +8,7 @@ import Quickshell.Hyprland
 // turns its lines into signals. D-pad and stick directions auto-repeat.
 // The Home button sends "home" on a tap and "recents" when held.
 // Home + R1 or Home + L1 sends "screenshot" (and neither press counts on
-// its own). So does Back + R1/L1 with the Back key below.
+// its own). Back + R1/L1 is opt-in through the Start menu.
 //
 // Back button: handhelds run through InputPlumber with an Xbox 360-style
 // pad have no Back button on that pad. While Pocket Shell runs, its
@@ -43,7 +43,7 @@ Singleton {
     // over IPC rather than as a Home + A chord.
     property bool backProfile: false
     // Back key held (Hyprland reports its press and release over IPC), and
-    // whether it was used for a screenshot so its release isn't a Back
+    // whether a chord or native modifier consumed it
     property bool backDown: false
     property bool backUsed: false
     property string modifierAddress: ""
@@ -80,6 +80,12 @@ Singleton {
     // Shoulder button pressed with Home or Back for a screenshot (its release is swallowed)
     property var shotKeys: []
 
+    // Unprofiled Back starts as Guide, then sends A about 80 ms later.
+    Timer {
+        id: pendingShot
+        onTriggered: controller.pressed("screenshot", false)
+    }
+
     function handle(line) {
         const space = line.indexOf(" ");
         const kind = space < 0 ? line : line.slice(0, space);
@@ -109,14 +115,31 @@ Singleton {
             // won't count as a tap.
             shotKeys = shotKeys.concat([arg]);
             homeHold.stop();
-            pressed("screenshot", false);
+            if (!homeDown || backChord) {
+                if (Store.backScreenshots)
+                    pressed("screenshot", false);
+                return;
+            }
+            const remaining = chordWindow - (Date.now() - homeDownAt);
+            if (!backProfile && remaining > 0) {
+                pendingShot.interval = remaining;
+                pendingShot.restart();
+            } else {
+                pressed("screenshot", false);
+            }
             return;
         }
         if (kind === "up" && shotKeys.indexOf(arg) >= 0) {
             shotKeys = shotKeys.filter(k => k !== arg);
             return;
         }
-        if (kind === "down" && arg === "a" && homeHold.running && (!backProfile || Wm.inShell) && Date.now() - homeDownAt <= chordWindow) {
+        if (kind === "down" && arg === "a" && (homeHold.running || pendingShot.running) &&
+                (!backProfile || Wm.inShell) && Date.now() - homeDownAt <= chordWindow) {
+            if (pendingShot.running) {
+                pendingShot.stop();
+                if (Store.backScreenshots)
+                    pressed("screenshot", false);
+            }
             backChord = true;
             homeHold.stop();
             return;
@@ -124,8 +147,12 @@ Singleton {
         if (kind === "up" && arg === "a" && backChord)
             return;
         if (kind === "up" && arg === "home") {
+            if (pendingShot.running) {
+                pendingShot.stop();
+                pressed("screenshot", false);
+            }
             homeDown = false;
-            if (backChord) {
+            if (backChord && !homeChord) {
                 // Fires on release, like a phone's back button
                 backChord = false;
                 homeChord = false;
@@ -134,6 +161,7 @@ Singleton {
                 released("back");
                 return;
             }
+            backChord = false;
             if (homeChord) {
                 homeChord = false;
                 homeHold.stop();
@@ -236,6 +264,7 @@ Singleton {
         }
         onExited: (exitCode, exitStatus) => {
             controller.padCount = 0;
+            pendingShot.stop();
             controller.releaseModifier();
             controller.held = "";
             controller.homeDown = false;
@@ -251,7 +280,7 @@ Singleton {
     IpcHandler {
         target: "controller"
 
-        // Back acts on release, so Back + R1/L1 can be a screenshot instead.
+        // Only an unused Back press acts on release.
         function backDown(): void {
             controller.backProfile = true;
             // A quick tap's two calls can arrive the wrong way round; a

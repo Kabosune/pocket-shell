@@ -44,7 +44,7 @@ ShellRoot {
     // Apps go dark or light with the theme
     AppColors {}
 
-    // Home + R1: screenshot. Its own window above apps, loaded separately
+    // Home + L1/R1 or optional Back + L1/R1: screenshot. Its own window above apps, loaded separately
     // like the volume pop-up.
     LazyLoader {
         active: true

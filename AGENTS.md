@@ -13,8 +13,13 @@ address on Back up, timeout, focus loss, Home or disconnect. RetroArch
 Enable Hotkeys gates udev menu button 9 (L3). SDL Back is Select (6).
 Never synthesize F1. After clean quit run tools/setup-retroarch-hotkeys.sh.
 On authorized disposable content check both release orders, quick and
-deliberate chords, timeout, focus loss, Home, shoulder screenshots, solo L3
+deliberate chords, timeout, focus loss, Home, solo L3
 and Select. Verify one native toggle per chord and no stuck modifier.
+
+Home + either shoulder always screenshots and preserves Steam passthrough.
+Start > Back screenshots controls Back + either shoulder (state.json key
+backScreenshots, default false). Check both modes including Guide + A
+fallback and verify no stray Back or Escape on release.
 
 For native RetroArch menus keep `menu_swap_ok_cancel_buttons` false.
 [RetroArch 1.22.2](https://github.com/libretro/RetroArch/blob/v1.22.2/menu/menu_driver.c#L4954-L4957)
