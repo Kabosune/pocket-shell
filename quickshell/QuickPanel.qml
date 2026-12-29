@@ -124,7 +124,7 @@ Item {
 
                     KeyCap {
                         anchors.verticalCenter: parent.verticalCenter
-                        label: "B"
+                        label: Controller.cancelLabel
                         round: true
                     }
                     Text {

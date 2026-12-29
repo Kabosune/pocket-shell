@@ -23,7 +23,11 @@ Row {
 
             KeyCap {
                 anchors.verticalCenter: parent.verticalCenter
-                label: hint.modelData.key
+                label: hint.modelData.round
+                    ? (hint.modelData.key === "A" ? Controller.confirmLabel
+                        : hint.modelData.key === "B" ? Controller.cancelLabel
+                        : hint.modelData.key)
+                    : hint.modelData.key
                 round: hint.modelData.round
             }
 

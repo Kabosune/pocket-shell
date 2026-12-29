@@ -14,6 +14,20 @@ Singleton {
     id: wm
 
     readonly property int homeWorkspace: 1
+    // Desktop entries marked NoDisplay by the session supervisor (e.g. pocknix-desktop
+    // hiding Plasma Mobile's settings app outside Plasma Mobile) that Pocket Shell
+    // still exposes in the Apps drawer when installed.
+    readonly property var extraAppIds: ["org.kde.mobile.plasmasettings"]
+    // Display name overrides for apps whose generic Name clashes with shell UI.
+    readonly property var appNameOverrides: ({
+        "org.kde.mobile.plasmasettings": "Plasma Settings"
+    })
+
+    function entryName(entry) {
+        if (!entry)
+            return "";
+        return appNameOverrides[entry.id] || entry.name || "";
+    }
 
     // True when no app window covers the shell on the focused workspace.
     readonly property bool inShell: {
@@ -182,7 +196,7 @@ Singleton {
             focusApp(open);
             return;
         }
-        startLaunch({ key: `entry:${entry.id}`, name: entry.name, entry: entry, art: "" }, ws => {
+        startLaunch({ key: `entry:${entry.id}`, name: entryName(entry), entry: entry, art: "" }, ws => {
             if (entry.runInTerminal || !entry.command || entry.command.length === 0)
                 entry.execute();
             else
@@ -401,7 +415,7 @@ Singleton {
     // Best-effort name for a window: its desktop entry's name, else its title.
     function appName(toplevel) {
         const entry = entryFor(toplevel);
-        return entry ? entry.name : (toplevel ? toplevel.title : "");
+        return entry ? entryName(entry) : (toplevel ? toplevel.title : "");
     }
 
     function classOf(toplevel) {
@@ -411,14 +425,16 @@ Singleton {
 
     // Does a window class belong to this desktop entry? Tries the entry's
     // id (and its last dotted part, org.kde.plasmatube → plasmatube), its
-    // StartupWMClass, then Quickshell's own guess.
+    // StartupWMClass, executable basename, then Quickshell's own guess.
     function classMatches(entry, cls) {
         if (!entry || !cls)
             return false;
         const c = cls.toLowerCase();
         const id = (entry.id || "").toLowerCase();
         const startup = (entry.startupClass || "").toLowerCase();
-        if (c === id || c === id.split(".").pop() || (startup !== "" && c === startup))
+        const exe = entry.command && entry.command.length > 0
+            ? String(entry.command[0]).split("/").pop().toLowerCase() : "";
+        if (c === id || c === id.split(".").pop() || (startup !== "" && c === startup) || (exe !== "" && c === exe))
             return true;
         const guess = DesktopEntries.heuristicLookup(cls);
         return guess ? guess.id === entry.id : false;
@@ -439,7 +455,17 @@ Singleton {
             return null;
         const ipc = toplevel.lastIpcObject;
         const cls = ipc && ipc["class"] ? ipc["class"] : "";
-        return cls ? DesktopEntries.heuristicLookup(cls) : null;
+        if (!cls)
+            return null;
+        const found = DesktopEntries.heuristicLookup(cls) || DesktopEntries.byId(cls);
+        if (found)
+            return found;
+        for (let i = 0; i < extraAppIds.length; i++) {
+            const extra = DesktopEntries.byId(extraAppIds[i]);
+            if (extra && classMatches(extra, cls))
+                return extra;
+        }
+        return null;
     }
 
     Timer {

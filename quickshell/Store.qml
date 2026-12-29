@@ -24,6 +24,8 @@ Singleton {
     property string fetchLogo: ""
     property bool sounds: true
     property bool backScreenshots: false
+    // Right face button (East / Nintendo A) confirms, bottom (South / Nintendo B) cancels.
+    property bool rightConfirm: true
     // Let volume go past 100%, up to 150%. Off: 100% is the top, as before.
     property bool volumeBoost: false
     readonly property real maxVolume: volumeBoost ? 1.5 : 1
@@ -119,6 +121,11 @@ Singleton {
         save();
     }
 
+    function setRightConfirm(on) {
+        rightConfirm = on;
+        save();
+    }
+
     function setVolumeBoost(on) {
         volumeBoost = on;
         save();
@@ -146,6 +153,7 @@ Singleton {
             fetchLogo: fetchLogo,
             sounds: sounds,
             backScreenshots: backScreenshots,
+            rightConfirm: rightConfirm,
             volumeBoost: volumeBoost
         }, null, 2));
     }
@@ -190,6 +198,7 @@ Singleton {
         fetchLogo = data && typeof data.fetchLogo === "string" ? data.fetchLogo : "";
         sounds = data && typeof data.sounds === "boolean" ? data.sounds : true;
         backScreenshots = data !== null && data.backScreenshots === true;
+        rightConfirm = data !== null && typeof data.rightConfirm === "boolean" ? data.rightConfirm : true;
         volumeBoost = data && typeof data.volumeBoost === "boolean" ? data.volumeBoost : false;
         writeVolumeLimit();
         loaded = true;

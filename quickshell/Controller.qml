@@ -26,6 +26,9 @@ Singleton {
     property int padCount: 0
     property string padName: ""
     readonly property bool connected: padCount > 0
+    // Physical RP5 face-button labels (Nintendo layout: right = A, bottom = B).
+    readonly property string confirmLabel: Store.rightConfirm ? "A" : "B"
+    readonly property string cancelLabel: Store.rightConfirm ? "B" : "A"
 
     // `repeat` is true for auto-repeated direction presses.
     signal pressed(string button, bool repeat)
@@ -79,6 +82,20 @@ Singleton {
     property real orphanUpAt: 0
     // Shoulder button pressed with Home or Back for a screenshot (its release is swallowed)
     property var shotKeys: []
+    // Keep face-button down/up pairs balanced if rightConfirm toggles mid-press.
+    property var mappedDown: ({})
+
+    // On the virtual Xbox 360 pad, raw "b" is East (right) and raw "a" is
+    // South (bottom). When Store.rightConfirm is on, swap them for shell UI.
+    function mapFace(button) {
+        if (!Store.rightConfirm)
+            return button;
+        if (button === "a")
+            return "b";
+        if (button === "b")
+            return "a";
+        return button;
+    }
 
     // Unprofiled Back starts as Guide, then sends A about 80 ms later.
     Timer {
@@ -192,25 +209,31 @@ Singleton {
             return;
 
         if (kind === "down") {
-            const isDirection = directions.indexOf(arg) >= 0;
-            // The first direction or A press after touch only reveals focus
+            const button = mapFace(arg);
+            if (arg === "a" || arg === "b")
+                mappedDown[arg] = button;
+            const isDirection = directions.indexOf(button) >= 0;
+            // The first direction or confirm press after touch only reveals focus
             // (in the shell; in an app every press counts).
-            const revealOnly = !active && Wm.inShell && (isDirection || arg === "a");
+            const revealOnly = !active && Wm.inShell && (isDirection || button === "a");
             active = true;
             if (revealOnly)
                 return;
             if (isDirection && (Wm.inShell || PocketPlay.inFront)) {
-                held = arg;
+                held = button;
                 repeatTimer.interval = 380;
                 repeatTimer.restart();
             }
-            pressed(arg, false);
+            pressed(button, false);
         } else if (kind === "up") {
-            if (held === arg) {
+            const button = (arg === "a" || arg === "b") && mappedDown[arg] ? mappedDown[arg] : mapFace(arg);
+            if (arg === "a" || arg === "b")
+                delete mappedDown[arg];
+            if (held === button) {
                 held = "";
                 repeatTimer.stop();
             }
-            released(arg);
+            released(button);
         } else if (kind === "connected") {
             padCount += 1;
             padName = arg;
@@ -267,6 +290,7 @@ Singleton {
             pendingShot.stop();
             controller.releaseModifier();
             controller.held = "";
+            controller.mappedDown = ({});
             controller.homeDown = false;
             controller.homeChord = false;
             controller.backChord = false;

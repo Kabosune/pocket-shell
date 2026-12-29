@@ -705,7 +705,7 @@ Item {
 
                         Text {
                             anchors.centerIn: parent
-                            text: "A"
+                            text: Controller.confirmLabel
                             color: Theme.accentInk
                             font.family: Theme.bodyFont
                             font.weight: Font.ExtraBold
