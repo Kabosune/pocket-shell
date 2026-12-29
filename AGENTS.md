@@ -39,7 +39,7 @@ resume for pause and responsiveness, duplicate launch rejection, changed
 SaveRAM on disk after 10 seconds and reload after a clean quit. Verify
 Recents close separately. Record process start times alongside save mtimes.
 
-# Shell confirm button and Plasma Settings (awaiting live RP5 verification)
+# Shell confirm button and Plasma Settings
 
 Pocket Shell UI defaults to right-button confirm (East / Nintendo A) and
 bottom-button cancel (South / Nintendo B) via `Store.rightConfirm` (default
@@ -55,7 +55,14 @@ gameplay bindings are untouched. `HintBar`, `Library`, and `QuickPanel` read
 `DesktopEntries.byId` when installed, bypassing `pocknix-desktop`'s runtime
 `NoDisplay=true` shadow without editing system files.
 
-Awaiting live RP5 device verification: confirm right-button confirm default,
-Start > Confirm toggle and persistence across restart, hint glyph updates,
-Home/Back chords, and launching/pinning/switching/closing Plasma Settings
-from Apps and Recents.
+Live RP5 checks passed: clean Quickshell reload with zero QML errors,
+`Store.rightConfirm = true` (`A`/`B` hints), `SessionSheet` card `308x470`
+on `960x540` with no clipping, `DesktopEntries.byId` resolving
+`org.kde.mobile.plasmasettings` (`["plasma-settings", "-x", "all"]`, icon
+`image://icon/org.kde.mobile.plasmasettings`) into `Apps.qml` as
+"Plasma Settings", and `plasma-settings -x all` opening natively on its
+Hyprland workspace (`class: org.kde.mobile.plasmasettings`, `960x540`) and
+closing cleanly back to Home. Awaiting physical gamepad check by the owner:
+right/bottom confirm/cancel navigation, Start > Confirm toggle and
+persistence across restart, focus reveal, Home/Back chords, and pinning
+Plasma Settings from Apps / Recents.
