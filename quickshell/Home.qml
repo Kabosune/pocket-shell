@@ -53,7 +53,7 @@ Item {
         for (let i = 0; i < ids.length; i++) {
             const entry = DesktopEntries.byId(ids[i]);
             if (entry)
-                out.push({ id: ids[i], name: entry.name, entry: entry });
+                out.push({ id: ids[i], name: Wm.entryName(entry), entry: entry });
         }
         out.push({ id: "settings", name: "Settings", glyph: Icons.settings });
         return out;

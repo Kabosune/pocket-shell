@@ -98,7 +98,7 @@ Anywhere in the shell:
 | --- | --- |
 | L1 / R1 | Previous / next page (Home · Library · Apps · Glance) |
 | B | Back; on a page's top level, back to Home |
-| Start | Menu: Themes, Sounds on/off, Max volume (100% or 150%), Battery, Monitor, Plasma Mobile, Steam mode |
+| Start | Menu: Themes, Sounds on/off, Max volume (100% or 150%), Confirm (Right or Bottom), Back screenshots, Battery, Monitor, Plasma Mobile, Steam mode |
 | Select | Quick settings: brightness, volume, Wi-Fi, Bluetooth (also: tap the status icons) |
 | Volume buttons | Change volume anywhere, games included, with an on-screen level |
 | Home | Back to the Home page; from an app or game, back to the shell. Holding Home with another button, trigger or the right stick cancels going home (and Recents) so app/Steam Guide chords pass through |
@@ -174,8 +174,12 @@ While an app or game is in front, only Home and hold-Home go to the shell;
 everything else stays with the app.
 
 Buttons are named by the letter printed on the controller, as SDL reports
-it. To see what the shell receives, run `pocket-input` over SSH and press
-buttons; each press prints a line like `down a`.
+it. By default, Pocket Shell confirms with the right face button (East,
+Nintendo A) and cancels with the bottom button (South, Nintendo B); switch
+between **Confirm: Right** and **Confirm: Bottom** in the Start menu (saved
+as `rightConfirm` in `state.json`, default `true`, shell UI only). To see
+what `pocket-input` emits, run it over SSH and press buttons; each press
+prints a line like `down a`.
 
 ## Apps and windows
 
@@ -201,6 +205,9 @@ first. Touch: swipe sideways, tap to switch, swipe a card up or tap its ×
 to close it, "Close all" at the bottom.
 
 Long-press an app in the Apps page (or press X) to pin it to the Home dock.
+When KDE Plasma Mobile Settings (`org.kde.mobile.plasmasettings`) is
+installed, the Apps page also lists it as **Plasma Settings** even when
+`pocknix-desktop` hides it with `NoDisplay=true` outside Plasma Mobile.
 Pins and recently played games are saved in Quickshell's state folder
 (`~/.local/state/quickshell/by-shell/.../state.json`).
 

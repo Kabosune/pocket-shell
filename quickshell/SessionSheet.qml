@@ -8,7 +8,7 @@ Item {
 
     property bool open: false
     property int focusedIndex: 0
-    readonly property var actions: ["themes", "sounds", "volume", "shots", "battery", "monitor", "plasma", "steam", "cancel"]
+    readonly property var actions: ["themes", "sounds", "volume", "confirm", "shots", "battery", "monitor", "plasma", "steam", "cancel"]
     signal themesRequested()
     signal batteryRequested()
 
@@ -28,6 +28,9 @@ Item {
         } else if (action === "volume") {
             Store.setVolumeBoost(!Store.volumeBoost);
             Sfx.play(Store.volumeBoost ? "toggle-on" : "toggle-off", 2);
+        } else if (action === "confirm") {
+            Store.setRightConfirm(!Store.rightConfirm);
+            Sfx.play(Store.rightConfirm ? "toggle-on" : "toggle-off", 2);
         } else if (action === "shots") {
             Store.setBackScreenshots(!Store.backScreenshots);
             Sfx.play(Store.backScreenshots ? "toggle-on" : "toggle-off", 2);
@@ -79,7 +82,7 @@ Item {
     Surface {
         anchors.centerIn: parent
         width: content.implicitWidth + 48
-        height: content.implicitHeight + 48
+        height: content.implicitHeight + 36
         color: Theme.surfaceStrong
 
         // Swallow taps on the card so they don't close the sheet
@@ -88,7 +91,7 @@ Item {
         Column {
             id: content
             anchors.centerIn: parent
-            spacing: 6
+            spacing: 5
 
             DisplayText {
                 text: "Menu"
@@ -99,7 +102,7 @@ Item {
 
             PillButton {
                 width: 260
-                height: 40
+                height: 36
                 label: "Themes"
                 primary: true
                 focused: Controller.active && sheet.focusedIndex === 0
@@ -107,7 +110,7 @@ Item {
             }
             PillButton {
                 width: 260
-                height: 40
+                height: 36
                 label: Store.sounds ? "Sounds: On" : "Sounds: Off"
                 focused: Controller.active && sheet.focusedIndex === 1
                 onActivated: sheet.activate(1)
@@ -115,53 +118,61 @@ Item {
             // How loud the volume can go: 100% (the default) or 150%
             PillButton {
                 width: 260
-                height: 40
+                height: 36
                 label: Store.volumeBoost ? "Max volume: 150%" : "Max volume: 100%"
                 focused: Controller.active && sheet.focusedIndex === 2
                 onActivated: sheet.activate(2)
             }
+            // Shell UI confirm button: right face button (default) or bottom
             PillButton {
                 width: 260
-                height: 40
-                label: Store.backScreenshots ? "Back screenshots: On" : "Back screenshots: Off"
+                height: 36
+                label: Store.rightConfirm ? "Confirm: Right" : "Confirm: Bottom"
                 focused: Controller.active && sheet.focusedIndex === 3
                 onActivated: sheet.activate(3)
             }
             PillButton {
                 width: 260
-                height: 40
-                label: "Battery"
+                height: 36
+                label: Store.backScreenshots ? "Back screenshots: On" : "Back screenshots: Off"
                 focused: Controller.active && sheet.focusedIndex === 4
                 onActivated: sheet.activate(4)
+            }
+            PillButton {
+                width: 260
+                height: 36
+                label: "Battery"
+                focused: Controller.active && sheet.focusedIndex === 5
+                onActivated: sheet.activate(5)
             }
             // How a monitor on USB-C is used (bin/pocket-dock)
             PillButton {
                 width: 260
-                height: 40
+                height: 36
                 label: `Monitor: ${Docking.label}`
-                focused: Controller.active && sheet.focusedIndex === 5
-                onActivated: sheet.activate(5)
-            }
-            PillButton {
-                width: 260
-                height: 40
-                label: "Plasma Mobile"
                 focused: Controller.active && sheet.focusedIndex === 6
                 onActivated: sheet.activate(6)
             }
             PillButton {
                 width: 260
-                height: 40
-                label: "Steam mode"
+                height: 36
+                label: "Plasma Mobile"
                 focused: Controller.active && sheet.focusedIndex === 7
                 onActivated: sheet.activate(7)
             }
             PillButton {
                 width: 260
-                height: 40
-                label: "Cancel"
+                height: 36
+                label: "Steam mode"
                 focused: Controller.active && sheet.focusedIndex === 8
                 onActivated: sheet.activate(8)
+            }
+            PillButton {
+                width: 260
+                height: 36
+                label: "Cancel"
+                focused: Controller.active && sheet.focusedIndex === 9
+                onActivated: sheet.activate(9)
             }
         }
     }

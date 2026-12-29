@@ -18,7 +18,20 @@ Item {
 
     readonly property var apps: {
         const list = DesktopEntries.applications.values.filter(e => hiddenIds.indexOf(e.id) < 0);
-        list.sort((a, b) => a.name.localeCompare(b.name));
+        const seen = {};
+        for (let i = 0; i < list.length; i++)
+            seen[list[i].id] = true;
+        for (let i = 0; i < Wm.extraAppIds.length; i++) {
+            const id = Wm.extraAppIds[i];
+            if (seen[id])
+                continue;
+            const extra = DesktopEntries.byId(id);
+            if (extra) {
+                list.push(extra);
+                seen[id] = true;
+            }
+        }
+        list.sort((a, b) => Wm.entryName(a).localeCompare(Wm.entryName(b)));
         return list;
     }
 
@@ -44,8 +57,10 @@ Item {
                 shell.toast(`The dock is full (${Store.maxPins} apps)`, "error");
             return;
         }
-        if (shell)
-            shell.toast(wasPinned ? `Unpinned ${entry.name}` : `Pinned ${entry.name} to the dock`);
+        if (shell) {
+            const name = Wm.entryName(entry);
+            shell.toast(wasPinned ? `Unpinned ${name}` : `Pinned ${name} to the dock`);
+        }
     }
 
     function handle(button) {
@@ -171,7 +186,7 @@ Item {
                     width: grid.cellWidth - 12
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
-                    text: cell.modelData.name
+                    text: Wm.entryName(cell.modelData)
                     color: cell.focused ? Theme.accent : Theme.text
                     font.family: Theme.bodyFont
                     font.weight: cell.focused ? Font.ExtraBold : Font.DemiBold
